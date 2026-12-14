@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Verdict {
+  PENDING
+  BUILD
+  DONT_BUILD
+}
+
+enum Severity {
+  BLOCKER
+  MAJOR
+  MINOR
+}
+
+enum QuestionStatus {
+  OPEN
+  ANSWERED
+  DEFERRED
+}
+
+model Spec {
+  id            String        @id @default(cuid())
+  title         String
+  problem       String
+  targetUser    String
+  goals         String
+  body          String
+  verdict       Verdict       @default(PENDING)
+  verdictReason String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  rounds        ReviewRound[]
+}
+
+model ReviewRound {
+  id        String     @id @default(cuid())
+  specId    String
+  spec      Spec       @relation(fields: [specId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  questions Question[]
+}
+
+model Persona {
+  id           String     @id @default(cuid())
+  key          String     @unique
+  name         String
+  description  String
+  instructions String
+  questions    Question[]
+}
+
+model Question {
+  id        String         @id @default(cuid())
+  roundId   String
+  round     ReviewRound    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  personaId String
+  persona   Persona        @relation(fields: [personaId], references: [id])
+  text      String
+  severity  Severity
+  status    QuestionStatus @default(OPEN)
+  createdAt DateTime       @default(now())
+  answers   Answer[]
+}
+
+model Answer {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  createdAt  DateTime @default(now())
+}
