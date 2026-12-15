@@ -1,0 +1,9 @@
+# Dev-only override: exposes Postgres to the host so `npm run dev` and
+# `npm run seed:demo` can reach it at localhost:5432. The production
+# docker-compose.yml keeps the database unpublished.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
+services:
+  db:
+    ports:
+      - "5432:5432"

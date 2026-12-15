@@ -6,8 +6,6 @@ services:
       POSTGRES_USER: specsparring
       POSTGRES_PASSWORD: specsparring
       POSTGRES_DB: specsparring
-    ports:
-      - "5432:5432"
     volumes:
       - specsparring-pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -25,7 +23,7 @@ services:
     environment:
       DATABASE_URL: postgresql://specsparring:specsparring@db:5432/specsparring?schema=public
     ports:
-      - "3000:3000"
+      - "${APP_PORT:-3000}:3000"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
       interval: 10s

@@ -55,8 +55,16 @@ docker compose exec app npx tsx scripts/seed-demo.ts
 npm run seed:demo
 ```
 
-Daily development loop: keep the database container running (`docker compose up -d db`), then
-`npm install && npm run dev`.
+Daily development loop: expose the database to the host with the dev override, then run the
+dev server:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
+npm install && npm run dev
+```
+
+By default the database is **not** published to the host (the app talks to it over the compose
+network); the dev override above is only needed for `npm run dev` and `npm run seed:demo`.
 
 ## Mock mode vs. a real OpenAI key
 
@@ -76,6 +84,7 @@ server-side only and is never sent to the browser.
 | `DATABASE_URL` | yes | — | Postgres connection string. `localhost:5432` for host runs, `db:5432` inside compose (set in `docker-compose.yml`) |
 | `OPENAI_API_KEY` | no | unset | When unset, the app uses mock mode |
 | `AI_MOCK` | no | unset | `1` forces mock mode even with a key set |
+| `APP_PORT` | no | `3000` | Host port the compose app publishes on (`${APP_PORT:-3000}:3000`) |
 
 ## API routes
 
