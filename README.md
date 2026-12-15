@@ -344,6 +344,33 @@ New spec form:
    transaction run in both modes.
 9. **problem/targetUser require 10+ characters** — the personas spar better with real substance.
 
+## Built with Viber
+
+This app was built with **Viber**, an AI coding assistant, directed by Srinidhi Jagannathan.
+The build went in layers, each verified before the next: database schema + migrations, the API
+routes with their Zod schemas, the AI layer with its mock mode, the verdict gate, then a series
+of UI passes (a single workspace per spec, a restraint pass on the visual language, and a
+gamification pass on top of it). Every pass was gated by the Vitest suite, the curl matrix, and
+full-page screenshots at desktop and phone widths.
+
+The bugs caught by the human while directing the assistant:
+
+1. **The missing initial migration** — the first database commit shipped the Prisma schema but
+   no init migration, so a fresh clone would have run `migrate deploy`, created zero tables, and
+   crashed on the first request. Caught while reviewing the Docker build; fixed by generating
+   and committing the migration before anything depended on it.
+2. **The uncommitted seed script** — the demo-seed script and its `package.json` wiring were
+   written but never staged, so the demo flow only worked on the machine where it was written.
+   Surfaced by walking the demo path as if from a clean checkout; fixed by committing the script
+   and making the seed idempotent.
+3. **The Mermaid label bug** — the architecture and data-model diagrams in this README rendered
+   broken on GitHub (edge labels with quotes and special characters didn't survive the
+   renderer). Caught on a docs-only read-through and rewritten with safely quoted labels.
+4. **The stale verdict after a new round** — editing a spec resets the verdict to Pending, but
+   starting a new sparring round on a decided spec didn't, so a spec could sit at "Build" while
+   collecting fresh unanswered objections. Fixed with an in-transaction reset when a round
+   starts, plus a regression test and curl checks.
+
 ## Known limitations
 
 - Single user, no authentication — this is a personal gate, not a multi-tenant product.
