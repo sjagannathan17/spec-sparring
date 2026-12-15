@@ -37,7 +37,7 @@ json_value() {
 }
 
 LONG_BODY="This spec body is long enough to satisfy the fifty character minimum."
-VALID_SPEC="{\"title\":\"AI Meeting Notes\",\"problem\":\"Teams forget decisions\",\"targetUser\":\"PMs\",\"goals\":\"Capture decisions\",\"body\":\"$LONG_BODY\"}"
+VALID_SPEC="{\"title\":\"AI Meeting Notes\",\"problem\":\"Teams forget decisions made in meetings\",\"targetUser\":\"Product managers and team leads\",\"goals\":\"Capture decisions\",\"body\":\"$LONG_BODY\"}"
 
 echo "== Spec CRUD =="
 CODE=$(req POST /api/specs "$VALID_SPEC"); check "create valid spec" 201 "$CODE"
@@ -45,6 +45,7 @@ SPEC_ID=$(json_value "['spec']['id']")
 
 CODE=$(req POST /api/specs "{\"body\":\"$LONG_BODY\"}"); check "create spec without title (400)" 400 "$CODE"
 CODE=$(req POST /api/specs '{"title":"X","body":"Too short."}'); check "create spec with body < 50 chars (400)" 400 "$CODE"
+CODE=$(req POST /api/specs "{\"title\":\"X\",\"problem\":\"A valid problem statement\",\"targetUser\":\"PMs\",\"body\":\"$LONG_BODY\"}"); check "create spec with targetUser < 10 chars (400)" 400 "$CODE"
 CODE=$(req GET /api/specs/doesnotexist); check "get unknown spec (404)" 404 "$CODE"
 CODE=$(req PATCH /api/specs/doesnotexist '{"title":"X"}'); check "patch unknown spec (404)" 404 "$CODE"
 CODE=$(req DELETE /api/specs/doesnotexist); check "delete unknown spec (404)" 404 "$CODE"
@@ -61,11 +62,13 @@ CODE=$(req GET /api/rounds/doesnotexist); check "get unknown round (404)" 404 "$
 
 echo "== Resolve =="
 FIRST_Q=$(echo "$QUESTION_IDS" | head -1)
+SECOND_Q=$(echo "$QUESTION_IDS" | sed -n 2p)
 CODE=$(req POST "/api/questions/$FIRST_Q/answers" '{"text":"   "}'); check "empty answer (400)" 400 "$CODE"
 CODE=$(req POST "/api/questions/$FIRST_Q/answers" '{"text":"We lose deals to manual note-taking."}'); check "answer question (201)" 201 "$CODE"
 CODE=$(req POST "/api/questions/doesnotexist/answers" '{"text":"hi"}'); check "answer unknown question (404)" 404 "$CODE"
-CODE=$(req PATCH "/api/questions/$FIRST_Q" '{"status":"Deferred"}'); check "defer answered question (200)" 200 "$CODE"
-CODE=$(req PATCH "/api/questions/$FIRST_Q" '{"status":"Open"}'); check "reopen deferred question (200)" 200 "$CODE"
+CODE=$(req PATCH "/api/questions/$FIRST_Q" '{"status":"Deferred"}'); check "defer already-answered question (409)" 409 "$CODE"
+CODE=$(req PATCH "/api/questions/$SECOND_Q" '{"status":"Deferred"}'); check "defer open question (200)" 200 "$CODE"
+CODE=$(req PATCH "/api/questions/$SECOND_Q" '{"status":"Open"}'); check "reopen deferred question (200)" 200 "$CODE"
 
 echo "== Verdict =="
 CODE=$(req POST "/api/specs/$SPEC_ID/verdict" '{"verdict":"Build"}'); check "build while blockers open (409)" 409 "$CODE"

@@ -21,6 +21,12 @@ export async function PATCH(request: Request, { params }: Context) {
     if (!question) {
       return jsonError("Question not found", 404);
     }
+    if (parsed.data.status === "Deferred" && question.status === "ANSWERED") {
+      return jsonError(
+        "This question is already answered and cannot be deferred.",
+        409
+      );
+    }
     const updated = await prisma.question.update({
       where: { id: questionId },
       data: { status: STATUS_MAP[parsed.data.status] }
