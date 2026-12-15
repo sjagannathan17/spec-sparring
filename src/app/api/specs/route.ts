@@ -45,3 +45,5 @@ export async function POST(request: Request) {
     return jsonError("Internal server error", 500);
   }
 }
+
+export const dynamic = "force-dynamic";

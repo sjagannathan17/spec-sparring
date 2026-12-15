@@ -41,3 +41,11 @@ export function readinessScore(questions: ScoredQuestion[]): number | null {
   }, 0);
   return Math.round((credit / totalWeight) * 100);
 }
+
+export function convictionLevel(questions: ScoredQuestion[]): number | null {
+  const score = readinessScore(questions);
+  if (score === null) {
+    return null;
+  }
+  return 100 - score;
+}

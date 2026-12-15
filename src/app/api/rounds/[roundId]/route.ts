@@ -28,3 +28,5 @@ export async function GET(_request: Request, { params }: Context) {
     return jsonError("Internal server error", 500);
   }
 }
+
+export const dynamic = "force-dynamic";

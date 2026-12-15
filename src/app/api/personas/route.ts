@@ -13,3 +13,5 @@ export async function GET() {
     return jsonError("Internal server error", 500);
   }
 }
+
+export const dynamic = "force-dynamic";

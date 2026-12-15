@@ -1,6 +1,6 @@
 import type { QuestionStatus, Severity } from "@prisma/client";
 import { describe, expect, it } from "vitest";
-import { readinessScore, severityWeight, unresolvedBlockerCount } from "./score";
+import { readinessScore, convictionLevel, severityWeight, unresolvedBlockerCount } from "./score";
 
 function q(severity: Severity, status: QuestionStatus) {
   return { severity, status };
@@ -57,5 +57,23 @@ describe("unresolvedBlockerCount", () => {
 
   it("returns 0 for an empty list", () => {
     expect(unresolvedBlockerCount([])).toBe(0);
+  });
+});
+
+describe("convictionLevel", () => {
+  it("is null when there are no questions", () => {
+    expect(convictionLevel([])).toBeNull();
+  });
+
+  it("is fully drained (0) when everything is answered", () => {
+    expect(convictionLevel([q("MAJOR", "ANSWERED"), q("MINOR", "ANSWERED")])).toBe(0);
+  });
+
+  it("is full (100) when everything is open", () => {
+    expect(convictionLevel([q("MAJOR", "OPEN"), q("MINOR", "OPEN")])).toBe(100);
+  });
+
+  it("drains halfway on deferred questions, mirroring readiness credit", () => {
+    expect(convictionLevel([q("BLOCKER", "DEFERRED")])).toBe(50);
   });
 });
