@@ -19,6 +19,7 @@ export function VerdictPanel({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [flash, setFlash] = useState<"BUILD" | "DONT_BUILD" | null>(null);
 
   const blocked = unresolvedBlockers > 0;
 
@@ -30,13 +31,17 @@ export function VerdictPanel({
         verdict,
         ...(verdict === "Dont_Build" ? { reason } : {})
       });
-      onDecided();
+      setFlash(verdict === "Build" ? "BUILD" : "DONT_BUILD");
+      window.setTimeout(() => {
+        setFlash(null);
+        setPending(false);
+        onDecided();
+      }, 2400);
       return response;
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
-      return null;
-    } finally {
       setPending(false);
+      return null;
     }
   }
 
@@ -47,22 +52,27 @@ export function VerdictPanel({
 
   if (spec.verdict !== "PENDING") {
     return (
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5 text-sm text-white/60">
-        {spec.verdict === "DONT_BUILD" && spec.verdictReason ? (
-          <p>
-            <span className="font-semibold text-white/80">Reason on record:</span>{" "}
-            {spec.verdictReason}
+      <>
+        {flash ? <VerdictFlash verdict={flash} onDismiss={() => setFlash(null)} /> : null}
+        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5 text-sm text-white/60">
+          {spec.verdict === "DONT_BUILD" && spec.verdictReason ? (
+            <p>
+              <span className="font-semibold text-white/80">Reason on record:</span>{" "}
+              {spec.verdictReason}
+            </p>
+          ) : null}
+          <p className="mt-2">
+            This verdict is locked in. Edit the spec to reset it to Pending and spar again.
           </p>
-        ) : null}
-        <p className="mt-2">
-          This verdict is locked in. Edit the spec to reset it to Pending and spar again.
-        </p>
-      </div>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
+    <>
+      {flash ? <VerdictFlash verdict={flash} onDismiss={() => setFlash(null)} /> : null}
+      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
       <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-white/60">
         The verdict
       </h3>
@@ -141,6 +151,43 @@ export function VerdictPanel({
           </div>
         </form>
       )}
-    </div>
+      </div>
+    </>
+  );
+}
+
+function VerdictFlash({
+  verdict,
+  onDismiss
+}: {
+  verdict: "BUILD" | "DONT_BUILD";
+  onDismiss: () => void;
+}) {
+  const build = verdict === "BUILD";
+  return (
+    <button
+      type="button"
+      onClick={onDismiss}
+      aria-label="Dismiss verdict banner"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+    >
+      <div
+        className={`verdict-flash mx-6 max-w-2xl rounded-2xl border-4 p-10 text-center ${
+          build ? "border-emerald-400 bg-emerald-950/80" : "border-sky-400 bg-sky-950/80"
+        }`}
+      >
+        <p
+          className={`text-4xl font-black uppercase tracking-[0.15em] sm:text-6xl ${
+            build ? "text-emerald-300" : "text-sky-300"
+          }`}
+        >
+          {build ? "KO, ready to build" : "Saved yourself a month"}
+        </p>
+        <p className="mt-4 text-sm uppercase tracking-[0.3em] text-white/50">
+          {build ? "The spec survived the ring" : "The ring did its job"}
+        </p>
+        <p className="mt-6 text-xs text-white/30">click anywhere to continue</p>
+      </div>
+    </button>
   );
 }

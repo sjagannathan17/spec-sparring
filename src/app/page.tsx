@@ -16,13 +16,11 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Your specs</h1>
-          <p className="text-sm text-white/50">
-            Every spec enters the ring before a line of code gets written.
-          </p>
-        </div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-black">Your specs</h1>
+        <p className="mt-1 text-sm text-white/50">
+          Every spec enters the ring before a line of code gets written.
+        </p>
       </div>
       {specs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-white/15 p-12 text-center">

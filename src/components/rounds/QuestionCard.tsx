@@ -51,12 +51,20 @@ export function QuestionCard({
   }
 
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
+    <div
+      className={`rounded-xl border border-white/10 bg-white/[0.03] p-5 ${
+        question.severity === "BLOCKER"
+          ? "border-l-4 border-l-red-500/70"
+          : question.severity === "MAJOR"
+            ? "border-l-4 border-l-orange-500/60"
+            : "border-l-4 border-l-yellow-500/40"
+      }`}
+    >
+      <div className="mb-2.5 flex flex-wrap items-center gap-2">
         <SeverityBadge severity={question.severity} />
         <StatusPill status={question.status} />
       </div>
-      <p className="text-sm leading-relaxed text-white/90">{question.text}</p>
+      <p className="text-[15px] leading-relaxed text-white/90">{question.text}</p>
 
       {question.answers.length > 0 ? (
         <ul className="mt-3 space-y-2 border-l-2 border-emerald-500/30 pl-3">

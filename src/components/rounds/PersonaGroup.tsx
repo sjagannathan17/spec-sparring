@@ -1,4 +1,5 @@
 import { QuestionCard } from "./QuestionCard";
+import { getFighter } from "@/components/personas";
 import { MeterBar } from "@/components/ui/MeterBar";
 import { convictionLevel } from "@/lib/score";
 import type { Question } from "@/lib/types";
@@ -6,16 +7,19 @@ import type { Question } from "@/lib/types";
 const SEVERITY_ORDER = { BLOCKER: 0, MAJOR: 1, MINOR: 2 } as const;
 
 export function PersonaGroup({
+  personaKey,
   personaName,
   personaDescription,
   questions,
   onChanged
 }: {
+  personaKey: string;
   personaName: string;
   personaDescription: string;
   questions: Question[];
   onChanged: () => void;
 }) {
+  const fighter = getFighter(personaKey);
   const sorted = [...questions].sort((a, b) => {
     const bySeverity = SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity];
     if (bySeverity !== 0) return bySeverity;
@@ -23,19 +27,37 @@ export function PersonaGroup({
   });
   const conviction = convictionLevel(questions);
   const resolved = questions.filter((q) => q.status === "ANSWERED").length;
+  const knockedOut = conviction === 0;
 
   return (
-    <section className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-base font-bold">{personaName}</h2>
-          <p className="text-xs text-white/50">{personaDescription}</p>
+    <section
+      className={`rise-in relative rounded-2xl border bg-white/[0.04] p-6 ${fighter.cardBorder} ${fighter.cardGlow}`}
+    >
+      {knockedOut ? (
+        <div
+          className={`ko-stamp pointer-events-none absolute -top-3 right-6 rounded-md border-4 px-4 py-1 text-3xl font-black uppercase tracking-widest ${fighter.iconBadge} border-current`}
+        >
+          KO
+        </div>
+      ) : null}
+      <div className="mb-6 flex flex-wrap items-center gap-5">
+        <div
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${fighter.iconBadge}`}
+        >
+          {fighter.icon}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${fighter.accentText}`}>
+            {fighter.alias}
+          </p>
+          <h2 className="text-xl font-black leading-tight">{personaName}</h2>
+          <p className="mt-0.5 text-sm text-white/50">{personaDescription}</p>
         </div>
         {conviction !== null ? (
-          <div className="w-48">
+          <div className="w-full max-w-xs">
             <MeterBar
               value={conviction}
-              tone="conviction"
+              fillClass={fighter.meterFill}
               label={
                 <>
                   <span>Conviction</span>
@@ -48,7 +70,7 @@ export function PersonaGroup({
           </div>
         ) : null}
       </div>
-      <div className="space-y-3">
+      <div className="space-y-4">
         {sorted.map((question) => (
           <QuestionCard key={question.id} question={question} onChanged={onChanged} />
         ))}

@@ -7,13 +7,13 @@ export function SpecCard({ spec }: { spec: SpecSummary }) {
   return (
     <Link
       href={`/specs/${spec.id}`}
-      className="rise-in block rounded-xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-amber-500/40 hover:bg-white/[0.07]"
+      className="rise-in block rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition hover:border-amber-500/40 hover:bg-white/[0.07]"
     >
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <h2 className="text-lg font-semibold leading-snug">{spec.title}</h2>
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <h2 className="text-xl font-bold leading-snug">{spec.title}</h2>
         <VerdictBadge verdict={spec.verdict} />
       </div>
-      <div className="mb-2">
+      <div className="mb-3">
         {spec.readiness === null ? (
           <p className="text-xs text-white/40">Not reviewed yet — no sparring rounds</p>
         ) : (

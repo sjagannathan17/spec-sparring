@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { PersonaPicker, usePersonaPicker } from "@/components/specs/PersonaPicker";
 import { VerdictBanner } from "@/components/specs/VerdictBanner";
 import { VerdictPanel } from "@/components/specs/VerdictPanel";
+import { getFighter } from "@/components/personas";
 import { ErrorBanner, Spinner } from "@/components/ui/Feedback";
 import { MeterBar } from "@/components/ui/MeterBar";
 import { apiRequest, ApiError, useApi } from "@/lib/client/api";
@@ -69,15 +70,15 @@ export default function SpecPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <Link href="/" className="text-xs text-white/40 transition hover:text-white/70">
           ← All specs
         </Link>
-        <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">{spec.title}</h1>
-            <p className="mt-1 text-xs text-white/40">
+            <h1 className="text-3xl font-black leading-tight">{spec.title}</h1>
+            <p className="mt-2 text-xs text-white/40">
               Created {formatDate(spec.createdAt)} · Updated {formatDate(spec.updatedAt)}
             </p>
           </div>
@@ -120,26 +121,26 @@ export default function SpecPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-4">
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-white/60">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-white/40">
               The spec
             </h2>
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-white/40">Problem</dt>
-                <dd>{spec.problem}</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-widest text-white/40">Problem</dt>
+                <dd className="mt-1">{spec.problem}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-white/40">Target user</dt>
-                <dd>{spec.targetUser}</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-widest text-white/40">Target user</dt>
+                <dd className="mt-1">{spec.targetUser}</dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-white/40">Goals</dt>
-                <dd>{spec.goals || <span className="text-white/30">—</span>}</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-widest text-white/40">Goals</dt>
+                <dd className="mt-1">{spec.goals || <span className="text-white/30">—</span>}</dd>
               </div>
             </dl>
-            <div className="mt-4 border-t border-white/10 pt-4">
-              <dt className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/40">
+            <div className="mt-5 border-t border-white/10 pt-5">
+              <dt className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
                 Spec body
               </dt>
               <p className="whitespace-pre-wrap font-mono text-[13px] leading-relaxed text-white/80">
@@ -148,39 +149,55 @@ export default function SpecPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-white/60">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-white/40">
               Round history
             </h2>
             {spec.rounds.length === 0 ? (
               <p className="text-sm text-white/40">No rounds yet — pick your sparring partners below.</p>
             ) : (
-              <ul className="space-y-2">
-                {spec.rounds.map((round, index) => (
-                  <li key={round.id}>
-                    <Link
-                      href={`/specs/${spec.id}/rounds/${round.id}`}
-                      className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm transition hover:border-amber-500/40"
-                    >
-                      <span>
-                        <span className="font-semibold">Round {index + 1}</span>
-                        <span className="ml-3 text-xs text-white/40">
-                          {formatDate(round.createdAt)} · {round.questions.length} questions
+              <ul className="space-y-3">
+                {spec.rounds.map((round, index) => {
+                  const seen = new Set<string>();
+                  const fighters = round.questions
+                    .filter((q) => !seen.has(q.persona.key) && seen.add(q.persona.key))
+                    .map((q) => getFighter(q.persona.key));
+                  return (
+                    <li key={round.id}>
+                      <Link
+                        href={`/specs/${spec.id}/rounds/${round.id}`}
+                        className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4 text-sm transition hover:border-amber-500/40"
+                      >
+                        <span>
+                          <span className="font-bold">Round {index + 1}</span>
+                          <span className="ml-3 text-xs text-white/40">
+                            {formatDate(round.createdAt)} · {round.questions.length} questions
+                          </span>
                         </span>
-                      </span>
-                      <span className="text-xs font-semibold text-amber-400">View sparring →</span>
-                    </Link>
-                  </li>
-                ))}
+                        <span className="flex items-center gap-3">
+                          <span className="flex items-center gap-1">
+                            {fighters.map((fighter, dot) => (
+                              <span
+                                key={dot}
+                                className={`h-2.5 w-2.5 rounded-full ${fighter.pickerDot}`}
+                              />
+                            ))}
+                          </span>
+                          <span className="text-xs font-semibold text-amber-400">View sparring →</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-            <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-white/60">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+            <h2 className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-white/40">
               Start sparring
             </h2>
-            <p className="mb-4 text-xs text-white/40">
+            <p className="mb-5 text-xs text-white/40">
               Pick at least one reviewer. Each generates 2–4 challenges with severities.
             </p>
             {personasQuery.loading ? (
@@ -214,9 +231,9 @@ export default function SpecPage() {
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-white/60">
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-white/40">
               Spec health
             </h2>
             {readiness === null ? (
@@ -232,7 +249,7 @@ export default function SpecPage() {
                 }
               />
             )}
-            <p className="mt-3 text-xs text-white/50">
+            <p className="mt-4 text-xs text-white/50">
               {unresolvedBlockers > 0 ? (
                 <span className="font-semibold text-red-300">
                   {unresolvedBlockers} open blocker{unresolvedBlockers === 1 ? "" : "s"} — Build is
@@ -249,8 +266,8 @@ export default function SpecPage() {
             unresolvedBlockers={unresolvedBlockers}
             onDecided={specQuery.reload}
           />
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5 text-xs leading-relaxed text-white/40">
-            <p className="mb-2 font-semibold uppercase tracking-wider text-white/60">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-xs leading-relaxed text-white/40">
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">
               House rules
             </p>
             <p>Blockers must be answered before a Build verdict — deferred still counts as standing.</p>

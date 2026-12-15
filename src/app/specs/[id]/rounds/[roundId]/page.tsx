@@ -36,7 +36,7 @@ export default function RoundPage() {
         <Link href={`/specs/${id}`} className="text-xs text-white/40 transition hover:text-white/70">
           ← Back to spec
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">Sparring round</h1>
+        <h1 className="mt-2 text-3xl font-black">Sparring round</h1>
         <p className="text-sm text-white/50">
           {new Date(round.createdAt).toLocaleString()} · Answer or defer every challenge. Blockers
           must be answered before you can call Build.
@@ -47,10 +47,11 @@ export default function RoundPage() {
           This round came back empty.
         </div>
       ) : (
-        <div className="space-y-6">
-          {[...groups.values()].map((group) => (
+        <div className="space-y-8">
+          {[...groups.entries()].map(([key, group]) => (
             <PersonaGroup
-              key={group.name}
+              key={key}
+              personaKey={key}
               personaName={group.name}
               personaDescription={group.description}
               questions={group.questions}
