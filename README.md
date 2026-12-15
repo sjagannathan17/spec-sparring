@@ -38,7 +38,6 @@ cp .env.example .env
 docker compose up --build
 # open http://localhost:3000
 ```
-
 The app container applies migrations and seeds the five personas on startup, so the first
 `docker compose up` is fully usable. Optional demo data (four specs covering every verdict state,
 safe to run twice):
@@ -120,7 +119,7 @@ Run the curl script with the compose stack up (mock mode) — it creates its own
 ```mermaid
 flowchart LR
     subgraph browser["Browser"]
-        UI["React client pages\n(dashboard · form · spec · round)"]
+        UI["React client pages<br/>(dashboard · form · spec · round)"]
     end
     subgraph appc["Next.js container (app)"]
         ROUTES["API route handlers /api/*"]
@@ -129,7 +128,7 @@ flowchart LR
         AI["lib/ai (prompt · parse · client)"]
     end
     subgraph dbc["PostgreSQL container (db)"]
-        PG[("Postgres 16\nnamed volume specsparring-pgdata")]
+        PG[("Postgres 16<br/>named volume specsparring-pgdata")]
     end
     OPENAI["OpenAI API"]
     MOCK["Mock questions (canned, per persona)"]
