@@ -1,91 +1,59 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { apiRequest, ApiError } from "@/lib/client/api";
-import type { SpecDetail, SpecDetailResponse } from "@/lib/types";
+import type { SpecDetail } from "@/lib/types";
 
 export function VerdictPanel({
   spec,
   readiness,
   unresolvedBlockers,
-  onDecided
+  busy,
+  onBuild,
+  onDontBuild
 }: {
   spec: SpecDetail;
   readiness: number | null;
   unresolvedBlockers: number;
-  onDecided: () => void;
+  busy: boolean;
+  onBuild: () => void;
+  onDontBuild: (reason: string) => void;
 }) {
   const [mode, setMode] = useState<"idle" | "dont-build">("idle");
   const [reason, setReason] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  const [flash, setFlash] = useState<"BUILD" | "DONT_BUILD" | null>(null);
 
   const blocked = unresolvedBlockers > 0;
 
-  async function decide(verdict: "Build" | "Dont_Build") {
-    setPending(true);
-    setError(null);
-    try {
-      const response = await apiRequest<SpecDetailResponse>(`/api/specs/${spec.id}/verdict`, "POST", {
-        verdict,
-        ...(verdict === "Dont_Build" ? { reason } : {})
-      });
-      setFlash(verdict === "Build" ? "BUILD" : "DONT_BUILD");
-      window.setTimeout(() => {
-        setFlash(null);
-        setPending(false);
-        onDecided();
-      }, 2400);
-      return response;
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
-      setPending(false);
-      return null;
-    }
-  }
-
   function handleDontBuild(event: FormEvent) {
     event.preventDefault();
-    void decide("Dont_Build");
+    if (reason.trim() !== "") onDontBuild(reason.trim());
   }
 
   if (spec.verdict !== "PENDING") {
     return (
-      <>
-        {flash ? <VerdictFlash verdict={flash} onDismiss={() => setFlash(null)} /> : null}
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5 text-sm text-white/60">
-          {spec.verdict === "DONT_BUILD" && spec.verdictReason ? (
-            <p>
-              <span className="font-semibold text-white/80">Reason on record:</span>{" "}
-              {spec.verdictReason}
-            </p>
-          ) : null}
-          <p className="mt-2">
-            This verdict is locked in. Edit the spec to reset it to Pending and spar again.
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-sm text-white/60">
+        {spec.verdict === "DONT_BUILD" && spec.verdictReason ? (
+          <p>
+            <span className="font-semibold text-white/80">Reason on record:</span>{" "}
+            {spec.verdictReason}
           </p>
-        </div>
-      </>
+        ) : null}
+        <p className="mt-2">
+          This verdict is locked in. Edit the spec to reset it to Pending and spar again.
+        </p>
+      </div>
     );
   }
 
   return (
-    <>
-      {flash ? <VerdictFlash verdict={flash} onDismiss={() => setFlash(null)} /> : null}
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-      <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-white/60">
+    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+      <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-white/40">
         The verdict
-      </h3>
-      {error ? (
-        <div className="mb-3 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
-          {error}
-        </div>
-      ) : null}
+      </h2>
       {mode === "idle" ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="space-y-3">
           <button
-            onClick={() => void decide("Build")}
-            disabled={blocked || pending}
+            onClick={onBuild}
+            disabled={blocked || busy || readiness === null}
             title={
               blocked
                 ? `${unresolvedBlockers} Blocker question(s) are still open or deferred`
@@ -93,14 +61,14 @@ export function VerdictPanel({
                   ? "Start a sparring round first"
                   : undefined
             }
-            className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-bold text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-30"
+            className="w-full rounded-md bg-emerald-500 px-4 py-2.5 text-sm font-bold text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-30"
           >
-            {pending ? "Calling it…" : "Build"}
+            {busy ? "Calling it…" : "Build"}
           </button>
           <button
             onClick={() => setMode("dont-build")}
-            disabled={pending}
-            className="rounded-md border border-sky-500/50 px-4 py-2 text-sm font-semibold text-sky-300 transition hover:bg-sky-500/10 disabled:opacity-40"
+            disabled={busy}
+            className="w-full rounded-md border border-sky-500/50 px-4 py-2.5 text-sm font-semibold text-sky-300 transition hover:bg-sky-500/10 disabled:opacity-40"
           >
             Don&apos;t Build
           </button>
@@ -115,14 +83,15 @@ export function VerdictPanel({
               No sparring rounds yet — start one below before calling Build.
             </p>
           ) : (
-            <p className="text-xs text-emerald-300/80">
-              All blockers are resolved. Call it.
-            </p>
+            <p className="text-xs text-emerald-300/80">All blockers are resolved. Call it.</p>
           )}
         </div>
       ) : (
         <form onSubmit={handleDontBuild} className="space-y-3">
-          <label htmlFor="reason" className="block text-xs font-semibold uppercase tracking-wide text-white/50">
+          <label
+            htmlFor="reason"
+            className="block text-xs font-semibold uppercase tracking-wide text-white/50"
+          >
             Why are you walking away? <span className="normal-case text-white/30">(required)</span>
           </label>
           <textarea
@@ -136,10 +105,10 @@ export function VerdictPanel({
           <div className="flex gap-3">
             <button
               type="submit"
-              disabled={pending || reason.trim() === ""}
+              disabled={busy || reason.trim() === ""}
               className="rounded-md bg-sky-500 px-4 py-2 text-sm font-bold text-black transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {pending ? "Saving…" : "Don't Build"}
+              {busy ? "Saving…" : "Don't Build"}
             </button>
             <button
               type="button"
@@ -151,12 +120,11 @@ export function VerdictPanel({
           </div>
         </form>
       )}
-      </div>
-    </>
+    </div>
   );
 }
 
-function VerdictFlash({
+export function VerdictFlash({
   verdict,
   onDismiss
 }: {

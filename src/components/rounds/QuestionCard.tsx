@@ -1,33 +1,38 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { getFighter } from "@/components/personas";
 import { SeverityBadge, StatusPill } from "@/components/ui/badges";
+import { useToast } from "@/components/ui/Toast";
 import { apiRequest, ApiError } from "@/lib/client/api";
 import type { Question } from "@/lib/types";
 
 export function QuestionCard({
   question,
   onChanged,
-  onBusyChange
+  onBusyChange,
+  highlighted
 }: {
   question: Question;
   onChanged: () => void;
   onBusyChange?: (busy: boolean) => void;
+  highlighted?: boolean;
 }) {
+  const toast = useToast();
+  const fighter = getFighter(question.persona.key);
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run(action: () => Promise<unknown>) {
+  async function run(successMessage: string, action: () => Promise<unknown>) {
     setBusy(true);
     onBusyChange?.(true);
-    setError(null);
     try {
       await action();
+      toast("success", successMessage);
       onChanged();
       return true;
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
+      toast("error", err instanceof ApiError ? err.message : "Something went wrong. Try again.");
       return false;
     } finally {
       setBusy(false);
@@ -36,14 +41,18 @@ export function QuestionCard({
   }
 
   const answer = () =>
-    run(async () => {
+    run("Answer added", async () => {
       await apiRequest(`/api/questions/${question.id}/answers`, "POST", { text: draft });
       setDraft("");
     });
   const defer = () =>
-    run(() => apiRequest(`/api/questions/${question.id}`, "PATCH", { status: "Deferred" }));
+    run("Question deferred", () =>
+      apiRequest(`/api/questions/${question.id}`, "PATCH", { status: "Deferred" })
+    );
   const reopen = () =>
-    run(() => apiRequest(`/api/questions/${question.id}`, "PATCH", { status: "Open" }));
+    run("Question reopened", () =>
+      apiRequest(`/api/questions/${question.id}`, "PATCH", { status: "Open" })
+    );
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -52,17 +61,20 @@ export function QuestionCard({
 
   return (
     <div
-      className={`rounded-xl border border-white/10 bg-white/[0.03] p-5 ${
+      className={`rounded-xl border border-white/10 bg-white/[0.03] p-5 transition-shadow ${
         question.severity === "BLOCKER"
           ? "border-l-4 border-l-red-500/70"
           : question.severity === "MAJOR"
             ? "border-l-4 border-l-orange-500/60"
             : "border-l-4 border-l-yellow-500/40"
-      }`}
+      } ${highlighted ? "ring-2 ring-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.35)]" : ""}`}
     >
       <div className="mb-2.5 flex flex-wrap items-center gap-2">
         <SeverityBadge severity={question.severity} />
         <StatusPill status={question.status} />
+        <span className={`text-[11px] font-semibold uppercase tracking-wider ${fighter.accentText}`}>
+          {fighter.alias}
+        </span>
       </div>
       <p className="text-[15px] leading-relaxed text-white/90">{question.text}</p>
 
@@ -77,12 +89,6 @@ export function QuestionCard({
             </li>
           ))}
         </ul>
-      ) : null}
-
-      {error ? (
-        <p className="mt-2 rounded border border-red-500/40 bg-red-500/10 px-2 py-1 text-xs text-red-200">
-          {error}
-        </p>
       ) : null}
 
       <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row">

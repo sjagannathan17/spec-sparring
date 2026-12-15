@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <ToastProvider>
         <header className="border-b border-white/10 bg-black/20">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
             <Link href="/" className="group flex items-baseline gap-3">
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-white/10 py-6 text-center text-xs text-white/30">
           Build or Don&apos;t Build — killing a bad idea early counts as a win.
         </footer>
+        </ToastProvider>
       </body>
     </html>
   );

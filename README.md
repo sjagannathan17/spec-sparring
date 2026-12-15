@@ -11,8 +11,11 @@ the spec, you answer or defer every challenge, and the spec earns a verdict — 
 - **Write a spec** — title, problem, target user, goals, and a full spec body (min 50 characters).
 - **Spar with personas** — pick reviewers (Target User, Skeptical Exec, Engineer, Designer,
   Legal); each generates 2–4 challenges with a severity: Blocker, Major, or Minor.
+- **One workspace per spec** — Write → Spar → Decide stepper with a single primary action per
+  state; spec details pinned left, persona questions right (stacked on mobile); a "Next blocker"
+  button jumps between standing blockers; old round URLs redirect into the workspace.
 - **Resolve challenges** — answer inline (threaded), defer with half credit, or reopen a deferred
-  question. A readiness score updates as you resolve.
+  question, with toasts for every action. A readiness score updates as you resolve.
 - **Earn a verdict** — Build is locked (HTTP 409) while any Blocker is open *or deferred*, across
   all rounds. Don't Build is always allowed but requires a written reason.
 - **Sparring-match styling** — a spec health bar (readiness), a per-persona conviction meter that
@@ -201,21 +204,26 @@ Dashboard — every verdict state at a glance:
 
 ![Dashboard](screenshots/dashboard.png)
 
-Spec page mid-sparring (health bar, round history, persona picker, verdict panel):
+Workspace, "Spar" step — spec details pinned left, persona questions right, Next-blocker button
+in the stepper:
 
-![Spec page](screenshots/spec-ring.png)
+![Workspace mid-spar](screenshots/workspace-spar.png)
 
-Sparring round — questions grouped by persona with conviction meters:
+Workspace, no rounds yet — the stepper points at "Start sparring", not the verdict:
 
-![Sparring round](screenshots/sparring.png)
+![Workspace, start sparring](screenshots/workspace-write.png)
 
 KO, ready to build:
 
-![Build verdict](screenshots/spec-ko.png)
+![Build verdict](screenshots/workspace-ko.png)
 
 Saved yourself a month:
 
-![Don't Build verdict](screenshots/spec-saved.png)
+![Don't Build verdict](screenshots/workspace-saved.png)
+
+Workspace at phone width (columns stack):
+
+![Phone width](screenshots/workspace-phone.png)
 
 New spec form:
 

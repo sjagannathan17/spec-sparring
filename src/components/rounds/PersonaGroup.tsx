@@ -11,13 +11,15 @@ export function PersonaGroup({
   personaName,
   personaDescription,
   questions,
-  onChanged
+  onChanged,
+  highlightId
 }: {
   personaKey: string;
   personaName: string;
   personaDescription: string;
   questions: Question[];
   onChanged: () => void;
+  highlightId?: string | null;
 }) {
   const fighter = getFighter(personaKey);
   const sorted = [...questions].sort((a, b) => {
@@ -72,7 +74,17 @@ export function PersonaGroup({
       </div>
       <div className="space-y-4">
         {sorted.map((question) => (
-          <QuestionCard key={question.id} question={question} onChanged={onChanged} />
+          <div
+            key={question.id}
+            id={`q-${question.id}`}
+            className="scroll-mt-48 rounded-xl transition-shadow"
+          >
+            <QuestionCard
+              question={question}
+              onChanged={onChanged}
+              highlighted={highlightId === question.id}
+            />
+          </div>
         ))}
       </div>
     </section>
