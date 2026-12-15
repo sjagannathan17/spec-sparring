@@ -28,11 +28,58 @@ export function VerdictPanel({
     if (reason.trim() !== "") onDontBuild(reason.trim());
   }
 
+  const questions = spec.rounds.flatMap((round) => round.questions);
+  const blockers = questions.filter((question) => question.severity === "BLOCKER");
+  const blockersResolved = blockers.filter((question) => question.status === "ANSWERED").length;
+  const deferred = questions.filter((question) => question.status === "DEFERRED");
+
+  const summary = (
+    <div className="mb-5">
+      <p className="mb-3 text-sm font-medium text-white/40">Decision summary</p>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <p className="text-sm font-medium text-white/40">Readiness</p>
+          <p className="text-xl font-semibold">{readiness === null ? "—" : `${readiness}%`}</p>
+        </div>
+        <div>
+          <p className="text-sm font-medium text-white/40">Blockers resolved</p>
+          <p className="text-xl font-semibold">
+            {blockersResolved}/{blockers.length}
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 border-t border-white/5 pt-3">
+        <p className="mb-1.5 text-sm font-medium text-white/40">Known risks you&apos;re accepting</p>
+        {deferred.length === 0 ? (
+          <p className="text-sm text-white/40">
+            None — nothing was deferred. Nothing swept under the rug.
+          </p>
+        ) : (
+          <ul className="space-y-1.5">
+            {deferred.map((question) => (
+              <li
+                key={question.id}
+                className="flex items-start gap-2 text-sm leading-relaxed text-white/70"
+              >
+                <span className="mt-0.5 shrink-0 whitespace-nowrap rounded bg-amber-500/15 px-1.5 py-px text-sm font-medium text-amber-300">
+                  Deferred
+                </span>
+                {question.text}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+
   if (spec.verdict !== "PENDING") {
     return (
-      <div className="border-t border-white/5 pt-6 text-sm text-white/60">
+      <div className="border-t border-white/5 pt-6">
+        <h2 className="mb-4 text-sm font-medium text-white/40">The verdict</h2>
+        {summary}
         {spec.verdict === "DONT_BUILD" && spec.verdictReason ? (
-          <p>
+          <p className="text-sm text-white/60">
             <span className="font-medium text-white/80">Reason on record:</span>{" "}
             {spec.verdictReason}
           </p>
@@ -41,49 +88,11 @@ export function VerdictPanel({
     );
   }
 
-  const questions = spec.rounds.flatMap((round) => round.questions);
-  const blockers = questions.filter((question) => question.severity === "BLOCKER");
-  const blockersResolved = blockers.filter((question) => question.status === "ANSWERED").length;
-  const deferred = questions.filter((question) => question.status === "DEFERRED");
-
   return (
     <div className="border-t border-white/5 pt-6">
       <h2 className="mb-4 text-sm font-medium text-white/40">The verdict</h2>
 
-      <div className="mb-5">
-        <p className="mb-3 text-sm font-medium text-white/40">Decision summary</p>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <p className="text-sm font-medium text-white/40">Readiness</p>
-            <p className="text-xl font-semibold">{readiness === null ? "—" : `${readiness}%`}</p>
-          </div>
-          <div>
-            <p className="text-sm font-medium text-white/40">Blockers resolved</p>
-            <p className="text-xl font-semibold">
-              {blockersResolved}/{blockers.length}
-            </p>
-          </div>
-        </div>
-        <div className="mt-4 border-t border-white/5 pt-3">
-          <p className="mb-1.5 text-sm font-medium text-white/40">Known risks you&apos;re accepting</p>
-          {deferred.length === 0 ? (
-            <p className="text-sm text-white/40">
-              None — nothing was deferred. Nothing swept under the rug.
-            </p>
-          ) : (
-            <ul className="space-y-1.5">
-              {deferred.map((question) => (
-                <li key={question.id} className="flex items-start gap-2 text-sm leading-relaxed text-white/70">
-                  <span className="mt-0.5 shrink-0 whitespace-nowrap rounded bg-amber-500/15 px-1.5 py-px text-sm font-medium text-amber-300">
-                    Deferred
-                  </span>
-                  {question.text}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
+      {summary}
 
       {mode === "idle" ? (
         <div className="space-y-3">

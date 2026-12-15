@@ -170,6 +170,30 @@ const CHURN_ANSWERS: DemoAnswer[] = [
   {
     matches: "genuinely hard",
     text: "Identity resolution across account mergers is the hard part; the rest is SQL and a UI. The former is time-boxed."
+  },
+  {
+    matches: "cost us over the next four quarters",
+    text: "Three renewals lapsed last year that we never saw coming — roughly $240K ARR. A two-week heads-up turns surprise churn into a save play."
+  },
+  {
+    matches: "did we talk to in the last thirty days",
+    text: "Twelve QBR notes and eight CSM call summaries from the last month all flag renewal surprises. CSMs raise the problem unprompted — that's the pull."
+  },
+  {
+    matches: "process fix",
+    text: "A process fix exists — quarterly health reviews — and it still burned us. The data is there weekly; only software puts it in front of a CSM in time."
+  },
+  {
+    matches: "lawful basis",
+    text: "Usage metadata only, processed under legitimate interest with a documented assessment. Account admins can purge exports; nothing but aggregates reaches the dashboard."
+  },
+  {
+    matches: "fairness or discrimination",
+    text: "The queue ranks accounts, never individuals, and every score ships with its 'why'. Counsel reviewed the design and raised no flags."
+  },
+  {
+    matches: "who owns the content",
+    text: "Customers own their exports, terms say so in plain language, and the risk scores are included in the export."
   }
 ];
 
@@ -210,8 +234,9 @@ export const DEMO_SPECS: DemoSpecDef[] = [
     targetUser: "Customer success managers handling 30+ enterprise accounts",
     goals: "Flag at-risk accounts two weeks before renewal with a reason",
     body: "A dashboard that scores accounts weekly on login frequency, seat utilization, support ticket sentiment, and invoice delays. CSMs get a ranked queue with suggested interventions and an export to their CRM.",
-    personas: ["engineer"],
+    personas: ["exec", "engineer", "legal"],
     answers: CHURN_ANSWERS,
+    defer: { personaKey: "legal", index: 2 },
     verdict: { verdict: "BUILD" }
   }
 ];
