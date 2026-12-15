@@ -12,7 +12,7 @@
 
 body {
   background:
-    radial-gradient(1100px 480px at 50% -140px, rgba(244, 183, 64, 0.1), transparent),
+    radial-gradient(1100px 480px at 50% -140px, rgba(244, 183, 64, 0.08), transparent),
     var(--background);
   color: var(--foreground);
   min-height: 100vh;
@@ -30,65 +30,26 @@ body {
 }
 
 .rise-in {
-  animation: rise-in 0.25s ease-out both;
-}
-
-@keyframes meter-stripes {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 34px 0;
-  }
-}
-
-.meter-stripes {
-  background-image: repeating-linear-gradient(
-    45deg,
-    rgba(255, 255, 255, 0.25) 0 6px,
-    transparent 6px 12px
-  );
-  animation: meter-stripes 1.4s linear infinite;
-}
-
-@keyframes ko-stamp {
-  0% {
-    opacity: 0;
-    transform: rotate(-12deg) scale(2.4);
-  }
-  60% {
-    opacity: 1;
-    transform: rotate(-12deg) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: rotate(-12deg) scale(1);
-  }
-}
-
-.ko-stamp {
-  animation: ko-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  animation: rise-in 0.2s ease-out both;
 }
 
 @keyframes verdict-flash {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(1.7);
+    transform: scale(1.15);
   }
-  100% {
+  to {
     opacity: 1;
     transform: scale(1);
   }
 }
 
 .verdict-flash {
-  animation: verdict-flash 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: verdict-flash 0.2s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rise-in,
-  .meter-stripes,
-  .ko-stamp,
   .verdict-flash {
     animation: none;
   }

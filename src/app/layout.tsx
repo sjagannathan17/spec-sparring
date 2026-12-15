@@ -28,13 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ToastProvider>
-        <header className="border-b border-white/10 bg-black/20">
+        <header className="border-b border-white/5">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
             <Link href="/" className="group flex items-baseline gap-3">
-              <span className="font-mono text-sm font-bold uppercase tracking-[0.2em] text-amber-400">
-                Spec Sparring Partner
-              </span>
-              <span className="hidden text-xs text-white/40 sm:inline">
+              <span className="text-sm font-semibold text-amber-400">Spec Sparring Partner</span>
+              <span className="hidden text-sm text-white/40 sm:inline">
                 kill bad specs in the ring
               </span>
             </Link>
@@ -47,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">{children}</main>
-        <footer className="border-t border-white/10 py-6 text-center text-xs text-white/30">
+        <footer className="border-t border-white/5 py-6 text-center text-sm text-white/30">
           Build or Don&apos;t Build — killing a bad idea early counts as a win.
         </footer>
         </ToastProvider>

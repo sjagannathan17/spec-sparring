@@ -16,17 +16,15 @@ export function PersonaPicker({
   disabled?: boolean;
 }) {
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-1">
       {personas.map((persona) => {
         const isSelected = selected.includes(persona.key);
         const fighter = getFighter(persona.key);
         return (
           <label
             key={persona.key}
-            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
-              isSelected
-                ? `${fighter.cardBorder} bg-white/[0.06]`
-                : "border-white/10 bg-white/[0.02] opacity-55 hover:opacity-90"
+            className={`flex cursor-pointer items-center gap-3 rounded-lg p-3 transition ${
+              isSelected ? "bg-white/[0.06]" : "opacity-50 hover:bg-white/[0.03] hover:opacity-90"
             } ${disabled ? "cursor-not-allowed" : ""}`}
           >
             <input
@@ -36,17 +34,12 @@ export function PersonaPicker({
               onChange={() => onToggle(persona.key)}
               className="sr-only"
             />
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${fighter.iconBadge}`}
-            >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/70">
               {fighter.icon}
             </span>
             <span className="min-w-0">
-              <span className={`block text-[10px] font-bold uppercase tracking-[0.2em] ${fighter.accentText}`}>
-                {fighter.alias}
-              </span>
-              <span className="block text-sm font-bold">{persona.name}</span>
-              <span className="block text-xs text-white/50">{persona.description}</span>
+              <span className="block text-sm font-semibold">{persona.name}</span>
+              <span className="block text-sm text-white/50">{persona.description}</span>
             </span>
           </label>
         );

@@ -36,6 +36,23 @@ const HOW_IT_WORKS = [
   }
 ];
 
+function HowItWorks() {
+  return (
+    <section className="border-t border-white/5 pt-8">
+      <p className="mb-6 text-sm font-medium text-white/40">How it works</p>
+      <div className="grid gap-8 sm:grid-cols-3">
+        {HOW_IT_WORKS.map((step, index) => (
+          <div key={step.title}>
+            <span className="font-mono text-sm font-medium text-amber-400/80">0{index + 1}</span>
+            <h2 className="mt-2 text-base font-semibold">{step.title}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/50">{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function DashboardPage() {
   const { data, error, loading, reload } = useApi<SpecListResponse>("/api/specs");
   const toast = useToast();
@@ -66,15 +83,13 @@ export default function DashboardPage() {
 
   if (specs.length === 0) {
     return (
-      <div className="space-y-8">
-        <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-amber-500/10 to-transparent p-10 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-amber-400/80">
-            Spec Sparring Partner
-          </p>
-          <h1 className="mx-auto mt-3 max-w-2xl text-4xl font-black leading-tight">
+      <div className="space-y-14">
+        <div className="pt-8 text-center">
+          <p className="text-sm font-medium text-amber-400/90">Spec Sparring Partner</p>
+          <h1 className="mx-auto mt-3 max-w-2xl text-3xl font-semibold leading-tight">
             Kill bad specs before they cost you a sprint
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/60">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/50">
             AI made building cheap. Deciding what to build is now the expensive part. Put your spec
             in the ring, let five personas beat on it, and earn a verdict before you commit.
           </p>
@@ -82,44 +97,37 @@ export default function DashboardPage() {
             <button
               onClick={() => void tryDemo()}
               disabled={demoLoading}
-              className="rounded-md bg-amber-500 px-5 py-2.5 text-sm font-bold text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {demoLoading ? "Setting up the ring…" : "Try a demo spec"}
             </button>
             <Link
               href="/specs/new"
-              className="rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold text-white/80 transition hover:bg-white/10"
+              className="rounded-md bg-white/10 px-5 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/[0.16]"
             >
               Write your first spec
             </Link>
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {HOW_IT_WORKS.map((step, index) => (
-            <div key={step.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-              <span className="font-mono text-xs font-bold text-amber-400/80">0{index + 1}</span>
-              <h2 className="mt-2 text-base font-bold">{step.title}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-white/50">{step.text}</p>
-            </div>
-          ))}
-        </div>
+        <HowItWorks />
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-black">Your specs</h1>
+    <div className="space-y-12">
+      <div>
+        <h1 className="text-3xl font-semibold">Your specs</h1>
         <p className="mt-1 text-sm text-white/50">
           Sorted by what needs you next — blockers first, settled specs last.
         </p>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2">
         {specs.map((spec) => (
           <SpecCard key={spec.id} spec={spec} />
         ))}
       </div>
+      <HowItWorks />
     </div>
   );
 }

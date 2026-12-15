@@ -32,32 +32,27 @@ export function PersonaGroup({
   const knockedOut = conviction === 0;
 
   return (
-    <section
-      className={`rise-in relative rounded-2xl border bg-white/[0.04] p-6 ${fighter.cardBorder} ${fighter.cardGlow}`}
-    >
-      {knockedOut ? (
-        <div className="ko-stamp pointer-events-none absolute right-6 -top-3 rounded-lg border-4 border-red-300 bg-red-500 px-4 py-1 text-3xl font-black uppercase tracking-widest text-white shadow-[0_4px_24px_rgba(239,68,68,0.45)]">
-          KO
-        </div>
-      ) : null}
-      <div className={`mb-6 flex flex-wrap items-center gap-5 ${knockedOut ? "pr-24" : ""}`}>
-        <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${fighter.iconBadge}`}
-        >
+    <section className="rise-in border-t border-white/5 pt-6">
+      <div className="mb-5 flex flex-wrap items-center gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/70">
           {fighter.icon}
         </div>
         <div className="min-w-0 flex-1">
-          <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${fighter.accentText}`}>
+          <p className="flex items-center gap-2 text-sm font-medium text-white/40">
             {fighter.alias}
+            {knockedOut ? (
+              <span className="rounded bg-red-500/15 px-1.5 py-px text-sm font-medium text-red-300">
+                KO
+              </span>
+            ) : null}
           </p>
-          <h2 className="text-xl font-black leading-tight">{personaName}</h2>
+          <h2 className="text-xl font-semibold leading-tight">{personaName}</h2>
           <p className="mt-0.5 text-sm text-white/50">{personaDescription}</p>
         </div>
         {conviction !== null ? (
           <div className="w-full max-w-xs">
             <MeterBar
               value={conviction}
-              fillClass={fighter.meterFill}
               label={
                 <>
                   <span>Objections left</span>
@@ -72,18 +67,14 @@ export function PersonaGroup({
           </div>
         ) : null}
       </div>
-      <div className="space-y-4">
+      <div className="divide-y divide-white/5">
         {sorted.map((question) => (
           <div
             key={question.id}
             id={`q-${question.id}`}
-            className="scroll-mt-48 rounded-xl transition-shadow"
+            className={`scroll-mt-48 py-5 first:pt-0 ${highlightId === question.id ? "rounded-lg bg-amber-400/[0.06] ring-1 ring-amber-400/60" : ""}`}
           >
-            <QuestionCard
-              question={question}
-              onChanged={onChanged}
-              highlighted={highlightId === question.id}
-            />
+            <QuestionCard question={question} onChanged={onChanged} />
           </div>
         ))}
       </div>

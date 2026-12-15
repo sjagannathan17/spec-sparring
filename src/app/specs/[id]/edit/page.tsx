@@ -18,7 +18,7 @@ export default function EditSpecPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-1 text-2xl font-bold">Edit spec</h1>
+      <h1 className="mb-1 text-xl font-semibold">Edit spec</h1>
       <p className="mb-6 text-sm text-white/50">
         Changing the spec re-opens the debate: the verdict resets to Pending.
       </p>
