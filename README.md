@@ -14,6 +14,8 @@ the spec, you answer or defer every challenge, and the spec earns a verdict — 
 - **One workspace per spec** — Write → Spar → Decide stepper with a single primary action per
   state; spec details pinned left, persona questions right (stacked on mobile); a "Next blocker"
   button jumps between standing blockers; old round URLs redirect into the workspace.
+- **Match lobby** — a spec with no rounds shows "Your opponents": the five fighter cards with a
+  Start button beneath; once rounds exist, the sidebar picker takes over for re-sparring.
 - **Resolve challenges** — answer inline (threaded), defer with half credit, or reopen a deferred
   question, with toasts for every action. A readiness score updates as you resolve.
 - **Decide with a summary** — the Decide step shows readiness, blockers resolved, and any
@@ -22,8 +24,9 @@ the spec, you answer or defer every challenge, and the spec earns a verdict — 
   "How it works" strip. With specs present, they're sorted action-first (open blockers on top).
 - **Earn a verdict** — Build is locked (HTTP 409) while any Blocker is open *or deferred*, across
   all rounds. Don't Build is always allowed but requires a written reason.
-- **Sparring-match styling** — a spec health bar (readiness), a per-persona conviction meter that
-  drains as its questions get answered, and verdict banners ("KO, ready to build" / "Saved
+- **Sparring-match styling** — a spec health bar (readiness), a per-persona "Objections left"
+  meter in the persona's color that drains as its questions get answered, KO badges when a
+  persona has nothing left to challenge, and verdict banners ("KO, ready to build" / "Saved
   yourself a month").
 
 ## Tech stack
@@ -65,6 +68,57 @@ npm install && npm run dev
 
 By default the database is **not** published to the host (the app talks to it over the compose
 network); the dev override above is only needed for `npm run dev` and `npm run seed:demo`.
+
+## Reproduce the two workflows
+
+Both workflows run entirely in mock mode — no API key needed.
+
+**Workflow A — take the demo spec to a Build verdict:**
+
+1. Open `http://localhost:3000` (or your `APP_PORT`). Dashboard.
+2. Click **Try a demo spec** — four spec cards appear, sorted action-first. (If demo data is
+   already seeded you'll get a toast instead; continue.)
+3. Click the **AI Meeting Notes for Product Teams** card. The stepper shows *Spar* as current
+   and the slim status line reads "2 blockers standing".
+4. Click **Next blocker (2)** — the page jumps to a standing blocker and flashes it amber.
+5. Type an answer into **Answer the challenge…** and click **Answer**. The status pill flips to
+   Answered, the composer collapses behind **Add to thread**, and the persona's Objections bar
+   drains.
+6. Click **Next blocker (1)** — the legal blocker was *deferred* in the demo data. Click
+   **Reopen**, then answer it as above. Deferred Blockers keep Build locked, so this one has to
+   be closed.
+7. The status line now reads "Ready to decide" and *Decide* is the current step. Click
+   **Call Build** in the stepper. Verdict flash, then a green **KO, ready to build** banner with
+   the decision summary.
+
+**Workflow B — your own spec to a Don't Build verdict:**
+
+1. Click **New spec** in the header, then **Fill with example**, tweak anything, and click
+   **Create spec**.
+2. The right column is the match lobby — **Your opponents**. Click a card to drop that persona
+   (the button counts along), then click **Start sparring (4 of 5 selected)**.
+3. Questions arrive grouped per persona, each with its colored accent and Objections meter.
+   Answer one (type + **Answer**) and **Defer** another — deferral earns half credit and shows
+   up under "Known risks you're accepting".
+4. While a Blocker stands, **Build** is disabled (hover for why; the API would answer 409).
+5. Click **Don't Build**, write the reason (required), and submit. Flash, then a blue **Saved
+   yourself a month** banner with the reason on record.
+6. Click **Edit**, change the problem, **Save changes** — the verdict resets to Pending (the
+   banner disappears) and the debate reopens. Starting a new round on a decided spec resets it
+   the same way.
+
+## Persistence check
+
+Data lives in the `specsparring-pgdata` named volume, so it survives the containers stopping:
+
+```bash
+docker compose down    # stops containers, keeps the volume
+docker compose up -d   # back up — same specs, rounds, answers, verdicts
+```
+
+Open the dashboard after the restart: everything is still there. Only `docker compose down -v`
+deletes data (that's the "start fresh" path — the startup migrations and persona seed rebuild
+the database on the next `up`).
 
 ## Mock mode vs. a real OpenAI key
 
@@ -109,8 +163,9 @@ Validation errors return a single `{"error": "field: message; ..."}` body from Z
 ## Tests and the curl script
 
 ```bash
-npm test                  # Vitest: scoring, verdict gate, validation + AI-output schemas
-scripts/api-errors.sh     # 29-check curl matrix: every 400/404/409 case + happy paths
+npm test                  # Vitest: scoring, verdict gate, validation, AI-output schemas,
+                          # plus an API-flow suite against the running app
+scripts/api-errors.sh     # 32-check curl matrix: every 400/404/409 case + happy paths
                           # against a running instance (default http://localhost:3000)
 ```
 
@@ -123,7 +178,9 @@ Run the curl script with the compose stack up (mock mode) — it creates its own
 - **Readiness** = Σcredit ÷ Σweight × 100, spec-wide. No questions yet → no score ("Not reviewed
   yet").
 - **Objections left** (per persona) = 100 − that persona's readiness: the meter drains as its
-  questions are resolved, half on defer, and hits 0 with a KO stamp on the fighter card.
+  questions are resolved, half on defer, and hits 0 with a bold KO badge in the persona's
+  color. A deferred question keeps the meter just above zero — accepted risk is not zero
+  risk.
 - **Build verdict:** allowed only when zero Blocker questions are open or deferred —
   *spec-level, across all rounds*. Otherwise the API returns 409.
 - **Don't Build verdict:** allowed anytime; requires a non-empty reason (400 without one).
@@ -212,6 +269,29 @@ erDiagram
 Deleting a spec cascades to its rounds, questions, and answers. Personas are seeded (idempotent
 upsert on `key`) and are seed-only for now.
 
+### How a request flows
+
+One action traced end to end — answering a challenge:
+
+1. **React page** — `src/components/rounds/QuestionCard.tsx`: the **Answer** button calls
+   `apiRequest("/api/questions/:id/answers", "POST", { text })`.
+2. **Client helper** — `src/lib/client/api.ts`: `apiRequest` runs the `fetch` with JSON headers,
+   unwraps the response envelope, and throws `ApiError` (carrying the server's message) when the
+   status is not ok.
+3. **API route** — `src/app/api/questions/[questionId]/answers/route.ts`: reads the body via
+   `parseJsonBody` (`src/lib/http.ts`), validates it with `answerSchema` (`src/lib/validation.ts`)
+   — a bad body short-circuits to 400 with a "field: message" error — and 404s if the question
+   doesn't exist.
+4. **Prisma** — `src/lib/db.ts` (the shared `PrismaClient`): a `prisma.$transaction` inserts the
+   `Answer` row and flips `Question.status` to `ANSWERED`, both or neither.
+5. **Postgres** — the `db` service in `docker-compose.yml` (Postgres 16, data on the
+   `specsparring-pgdata` named volume). The UI never touches this layer directly.
+6. **Back to the UI** — the route returns 201; `QuestionCard` toasts "Answer added" and calls
+   `onChanged()`, which refetches the spec through `useApi` (`src/lib/client/api.ts`) so the
+   scores, meters, and pills re-render from the server's numbers.
+
+Every route follows the same shape: route handler → Zod → Prisma → JSON envelope.
+
 ## Screenshots
 
 Empty dashboard — welcome hero, one-click demo, and how it works:
@@ -227,7 +307,7 @@ in the stepper:
 
 ![Workspace mid-spar](screenshots/workspace-spar.png)
 
-Workspace, no rounds yet — the stepper points at "Start sparring", not the verdict:
+Workspace, no rounds yet — the match lobby ("Your opponents") with the Start button:
 
 ![Workspace, start sparring](screenshots/workspace-write.png)
 
@@ -254,7 +334,7 @@ New spec form:
 2. **Spec-level gate across all rounds** — old rounds keep weighing on the verdict.
 3. **Answers are a thread** — many answers per question, oldest first; answering always sets
    status to Answered.
-4. **Half credit for deferral** — consistent across readiness, conviction, and the UI.
+4. **Half credit for deferral** — consistent across readiness, Objections left, and the UI.
 5. **Editing resets the verdict** — a verdict attached to a moving target is worthless.
 6. **Fail the whole round on AI failure** — parallel persona calls, one retry each, 502 naming
    the failed persona, transactional save so nothing partial ever lands.
