@@ -34,14 +34,18 @@ export function PersonaGroup({
   return (
     <section className="rise-in border-t border-white/5 pt-6">
       <div className="mb-5 flex flex-wrap items-center gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/70">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${fighter.iconBadge}`}
+        >
           {fighter.icon}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 text-sm font-medium text-white/40">
+          <p className={`flex items-center gap-2 text-sm font-semibold ${fighter.accentText}`}>
             {fighter.alias}
             {knockedOut ? (
-              <span className="rounded bg-red-500/15 px-1.5 py-px text-sm font-medium text-red-300">
+              <span
+                className={`rounded px-1.5 py-px text-sm font-bold ${fighter.koBadge}`}
+              >
                 KO
               </span>
             ) : null}
@@ -53,6 +57,7 @@ export function PersonaGroup({
           <div className="w-full max-w-xs">
             <MeterBar
               value={conviction}
+              fillClass={fighter.meterFill}
               label={
                 <>
                   <span>Objections left</span>
@@ -67,12 +72,12 @@ export function PersonaGroup({
           </div>
         ) : null}
       </div>
-      <div className="divide-y divide-white/5">
+      <div className="space-y-5">
         {sorted.map((question) => (
           <div
             key={question.id}
             id={`q-${question.id}`}
-            className={`scroll-mt-48 py-5 first:pt-0 ${highlightId === question.id ? "rounded-lg bg-amber-400/[0.06] ring-1 ring-amber-400/60" : ""}`}
+            className={`scroll-mt-48 border-l-2 py-1 pl-4 ${fighter.questionAccent} ${highlightId === question.id ? "rounded-r-lg bg-amber-400/[0.06]" : ""}`}
           >
             <QuestionCard question={question} onChanged={onChanged} />
           </div>

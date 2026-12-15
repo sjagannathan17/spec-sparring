@@ -3,7 +3,7 @@ import type { QuestionStatus, Severity, Verdict } from "@/lib/types";
 const VERDICT_STYLES: Record<Verdict, string> = {
   PENDING: "bg-amber-500/15 text-amber-300",
   BUILD: "bg-emerald-500/15 text-emerald-300",
-  DONT_BUILD: "bg-red-500/15 text-red-300"
+  DONT_BUILD: "bg-sky-500/15 text-sky-300"
 };
 
 const VERDICT_LABELS: Record<Verdict, string> = {

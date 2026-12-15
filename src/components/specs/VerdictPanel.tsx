@@ -160,7 +160,7 @@ export function VerdictFlash({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
     >
       <div className="verdict-flash mx-6 max-w-2xl rounded-2xl bg-[#15171c] p-10 text-center shadow-2xl">
-        <p className={`text-3xl font-semibold ${build ? "text-emerald-300" : "text-red-300"}`}>
+        <p className={`text-3xl font-semibold ${build ? "text-emerald-300" : "text-sky-300"}`}>
           {build ? "KO, ready to build" : "Saved yourself a month"}
         </p>
         <p className="mt-3 text-sm text-white/50">

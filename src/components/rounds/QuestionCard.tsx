@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { getFighter } from "@/components/personas";
 import { SeverityBadge, StatusPill } from "@/components/ui/badges";
 import { useToast } from "@/components/ui/Toast";
 import { apiRequest, ApiError } from "@/lib/client/api";
@@ -17,7 +16,6 @@ export function QuestionCard({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const toast = useToast();
-  const fighter = getFighter(question.persona.key);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [composing, setComposing] = useState(question.status !== "ANSWERED");
@@ -67,7 +65,6 @@ export function QuestionCard({
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <SeverityBadge severity={question.severity} />
         <StatusPill status={question.status} />
-        <span className="text-sm text-white/40">{fighter.alias}</span>
       </div>
       <p className="text-base leading-relaxed text-white/90">{question.text}</p>
 

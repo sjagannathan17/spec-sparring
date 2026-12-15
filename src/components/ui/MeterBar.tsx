@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 
-export function MeterBar({ value, label }: { value: number; label?: ReactNode }) {
+export function MeterBar({
+  value,
+  fillClass,
+  label
+}: {
+  value: number;
+  fillClass?: string;
+  label?: ReactNode;
+}) {
   const clamped = Math.max(0, Math.min(100, value));
   return (
     <div>
@@ -15,7 +23,7 @@ export function MeterBar({ value, label }: { value: number; label?: ReactNode })
         aria-valuemax={100}
       >
         <div
-          className="h-full rounded-full bg-amber-400 transition-[width] duration-500 ease-out"
+          className={`h-full rounded-full transition-[width] duration-500 ease-out ${fillClass ?? "bg-amber-400"}`}
           style={{ width: `${clamped}%` }}
         />
       </div>

@@ -16,7 +16,7 @@ export function PersonaPicker({
   disabled?: boolean;
 }) {
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-2">
       {personas.map((persona) => {
         const isSelected = selected.includes(persona.key);
         const fighter = getFighter(persona.key);
@@ -34,11 +34,16 @@ export function PersonaPicker({
               onChange={() => onToggle(persona.key)}
               className="sr-only"
             />
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/70">
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${fighter.iconBadge}`}
+            >
               {fighter.icon}
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold">{persona.name}</span>
+              <span className={`block text-sm font-semibold ${fighter.accentText}`}>
+                {fighter.alias}
+              </span>
+              <span className="block text-sm font-semibold text-white/90">{persona.name}</span>
               <span className="block text-sm text-white/50">{persona.description}</span>
             </span>
           </label>

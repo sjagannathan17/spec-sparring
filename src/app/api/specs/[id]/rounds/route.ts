@@ -63,6 +63,12 @@ export async function POST(request: Request, { params }: Context) {
           }))
         )
       });
+      if (spec.verdict !== "PENDING") {
+        await tx.spec.update({
+          where: { id: spec.id },
+          data: { verdict: "PENDING", verdictReason: null }
+        });
+      }
       return created;
     });
 

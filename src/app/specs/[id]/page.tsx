@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { PersonaGroup } from "@/components/rounds/PersonaGroup";
 import { PersonaPicker, usePersonaPicker } from "@/components/specs/PersonaPicker";
+import { VerdictBanner } from "@/components/specs/VerdictBanner";
 import { VerdictPanel, VerdictFlash } from "@/components/specs/VerdictPanel";
 import { ErrorBanner, Spinner } from "@/components/ui/Feedback";
 import { MeterBar } from "@/components/ui/MeterBar";
@@ -62,6 +63,7 @@ export default function WorkspacePage() {
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [showFullBody, setShowFullBody] = useState(false);
   const blockerCursor = useRef(-1);
   const highlightTimer = useRef<number | null>(null);
 
@@ -97,31 +99,25 @@ export default function WorkspacePage() {
     {
       key: "spar",
       label: "Spar",
-      state: sparComplete ? "complete" : "current",
+      state: sparComplete ? "complete" : hasRounds ? "current" : "upcoming",
       target: "step-spar"
     },
     {
       key: "decide",
       label: "Decide",
-      state: decided ? "complete" : sparComplete ? "current" : "upcoming",
+      state: decided || sparComplete ? "current" : "upcoming",
       target: "step-decide"
     }
   ];
 
-  const statusLine = decided ? (
-    spec.verdict === "BUILD" ? (
-      <span className="text-sm font-medium text-emerald-300">Build — locked in</span>
-    ) : (
-      <span className="text-sm font-medium text-red-300">Don&apos;t build — locked in</span>
-    )
-  ) : !hasRounds ? (
-    <span className={labelClass}>No rounds yet</span>
+  const statusLine = decided ? null : !hasRounds ? (
+    <span className={`hidden md:inline ${labelClass}`}>No rounds yet</span>
   ) : unresolvedBlockers > 0 ? (
-    <span className="text-sm font-medium text-red-300">
+    <span className="hidden text-sm font-medium text-red-300 md:inline">
       {unresolvedBlockers} blocker{unresolvedBlockers === 1 ? "" : "s"} standing
     </span>
   ) : (
-    <span className="text-sm font-medium text-emerald-300">Ready to decide</span>
+    <span className="hidden text-sm font-medium text-emerald-300 md:inline">Ready to decide</span>
   );
 
   function scrollToStep(target: string) {
@@ -198,40 +194,90 @@ export default function WorkspacePage() {
         ? "bg-amber-500/15 text-amber-300"
         : "text-white/30";
 
-  const primaryAction = decided ? null : !hasRounds ? (
+  const startButton = (
     <button
       onClick={() => void startRound()}
       disabled={selected.length === 0 || starting}
-      className={primaryButton}
+      className={`${primaryButton} shrink-0 px-3 py-1.5 sm:px-4 sm:py-2`}
     >
-      {starting
-        ? "Personas are entering the ring…"
-        : selected.length === 0
-          ? "Select a persona to start"
-          : `Start sparring (${selected.length} selected)`}
+      {starting ? (
+        "Entering the ring…"
+      ) : selected.length === 0 ? (
+        "Select a persona"
+      ) : (
+        <>
+          <span className="sm:hidden">Start ({selected.length})</span>
+          <span className="hidden sm:inline">Start sparring ({selected.length})</span>
+        </>
+      )}
     </button>
+  );
+
+  const primaryAction = decided ? null : !hasRounds ? (
+    startButton
   ) : !sparComplete ? (
-    <button onClick={nextBlocker} className={primaryButton}>
-      Next blocker ({blockerIds.length})
+    <button onClick={nextBlocker} className={`${primaryButton} shrink-0 px-3 py-1.5 sm:px-4 sm:py-2`}>
+      <span className="sm:hidden">Next ({blockerIds.length})</span>
+      <span className="hidden sm:inline">Next blocker ({blockerIds.length})</span>
     </button>
   ) : (
-    <button onClick={() => void decide("Build")} disabled={verdictBusy} className={primaryButton}>
-      {verdictBusy ? "Calling it…" : "Call Build"}
+    <button
+      onClick={() => void decide("Build")}
+      disabled={verdictBusy}
+      className={`${primaryButton} shrink-0 px-3 py-1.5 sm:px-4 sm:py-2`}
+    >
+      {verdictBusy ? (
+        "Calling it…"
+      ) : (
+        <>
+          <span className="sm:hidden">Build</span>
+          <span className="hidden sm:inline">Call Build</span>
+        </>
+      )}
     </button>
+  );
+
+  const lobby = (
+    <section className="rise-in">
+      <p className={`mb-4 ${labelClass}`}>Your opponents</p>
+      {personasQuery.loading ? (
+        <Spinner label="Loading personas…" />
+      ) : personasQuery.error ? (
+        <ErrorBanner message={personasQuery.error} onRetry={personasQuery.reload} />
+      ) : (
+        <div className="space-y-4">
+          <PersonaPicker
+            personas={personasQuery.data?.personas ?? []}
+            selected={selected}
+            onToggle={toggle}
+            disabled={starting}
+          />
+          <button
+            onClick={() => void startRound()}
+            disabled={selected.length === 0 || starting}
+            className={`${primaryButton} w-full px-4 py-2.5`}
+          >
+            {starting
+              ? "Personas are entering the ring…"
+              : `Start sparring (${selected.length} of ${personasQuery.data?.personas.length ?? 0} selected)`}
+          </button>
+        </div>
+      )}
+    </section>
   );
 
   return (
     <div className="space-y-8">
       <div className="sticky top-[57px] z-40 -mx-6 border-b border-white/5 bg-[#0b0d12] px-6 py-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <ol className="flex items-center gap-2 text-sm">
+        <div className="flex flex-nowrap items-center justify-between gap-2 overflow-x-auto">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ol className="flex shrink-0 items-center gap-2 text-sm">
               {steps.map((step, index) => (
                 <li key={step.key} className="flex items-center gap-2">
                   {index > 0 ? <span className="h-px w-4 bg-white/15" /> : null}
                   <button
                     onClick={() => scrollToStep(step.target)}
-                    className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium transition ${stepChipClass(step.state)}`}
+                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 font-medium transition sm:px-2.5 ${stepChipClass(step.state)}`}
                   >
                     <span className="font-mono text-sm">{step.state === "complete" ? "✓" : index + 1}</span>
                     {step.label}
@@ -255,6 +301,8 @@ export default function WorkspacePage() {
           Created {formatDate(spec.createdAt)} · Updated {formatDate(spec.updatedAt)}
         </p>
       </div>
+
+      {decided ? <VerdictBanner verdict={spec.verdict} reason={spec.verdictReason} /> : null}
 
       <div className="items-start lg:grid lg:grid-cols-[minmax(340px,5fr)_7fr] lg:gap-10">
         <aside className="space-y-8 lg:sticky lg:top-32">
@@ -306,9 +354,19 @@ export default function WorkspacePage() {
             </dl>
             <div className="mt-4 border-t border-white/5 pt-4">
               <p className={`mb-2 ${labelClass}`}>Spec body</p>
-              <p className="max-h-56 overflow-y-auto whitespace-pre-wrap font-mono text-sm leading-relaxed text-white/70">
+              <p
+                className={`whitespace-pre-wrap font-mono text-sm leading-relaxed text-white/70 ${
+                  showFullBody ? "" : "max-h-32 overflow-hidden lg:max-h-none lg:overflow-visible"
+                }`}
+              >
                 {spec.body}
               </p>
+              <button
+                onClick={() => setShowFullBody((current) => !current)}
+                className="mt-2 text-sm font-medium text-white/50 transition hover:text-white/90 lg:hidden"
+              >
+                {showFullBody ? "Show less" : "Show full spec"}
+              </button>
             </div>
           </div>
 
@@ -329,39 +387,37 @@ export default function WorkspacePage() {
             )}
           </div>
 
-          <div id="step-spar" className="scroll-mt-36">
-            <p className={`mb-1 ${labelClass}`}>
-              {hasRounds ? "Another round" : "Start sparring"}
-            </p>
-            <p className={`mb-4 ${labelClass}`}>
-              Pick at least one reviewer. Each generates 2–4 challenges with severities.
-            </p>
-            {personasQuery.loading ? (
-              <Spinner label="Loading personas…" />
-            ) : personasQuery.error ? (
-              <ErrorBanner message={personasQuery.error} onRetry={personasQuery.reload} />
-            ) : (
-              <div className="space-y-4">
-                <PersonaPicker
-                  personas={personasQuery.data?.personas ?? []}
-                  selected={selected}
-                  onToggle={toggle}
-                  disabled={starting}
-                />
-                <button
-                  onClick={() => void startRound()}
-                  disabled={selected.length === 0 || starting}
-                  className={`${primaryButton} w-full px-4 py-2.5`}
-                >
-                  {starting
-                    ? "Personas are entering the ring…"
-                    : hasRounds
-                      ? `Spar again (${selected.length} of ${personasQuery.data?.personas.length ?? 0} selected)`
-                      : `Start sparring (${selected.length} of ${personasQuery.data?.personas.length ?? 0} selected)`}
-                </button>
-              </div>
-            )}
-          </div>
+          {hasRounds ? (
+            <div id="step-spar" className="scroll-mt-36">
+              <p className={`mb-1 ${labelClass}`}>Another round</p>
+              <p className={`mb-4 ${labelClass}`}>
+                Pick at least one reviewer. Each generates 2–4 challenges with severities.
+              </p>
+              {personasQuery.loading ? (
+                <Spinner label="Loading personas…" />
+              ) : personasQuery.error ? (
+                <ErrorBanner message={personasQuery.error} onRetry={personasQuery.reload} />
+              ) : (
+                <div className="space-y-4">
+                  <PersonaPicker
+                    personas={personasQuery.data?.personas ?? []}
+                    selected={selected}
+                    onToggle={toggle}
+                    disabled={starting}
+                  />
+                  <button
+                    onClick={() => void startRound()}
+                    disabled={selected.length === 0 || starting}
+                    className={`${primaryButton} w-full px-4 py-2.5`}
+                  >
+                    {starting
+                      ? "Personas are entering the ring…"
+                      : `Spar again (${selected.length} of ${personasQuery.data?.personas.length ?? 0} selected)`}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
 
           <div id="step-decide" className="scroll-mt-36">
             <VerdictPanel
@@ -389,31 +445,30 @@ export default function WorkspacePage() {
           ) : null}
         </aside>
 
-        <div id="questions" className="mt-10 space-y-10 lg:mt-0">
+        <div id="questions" className="mt-10 lg:mt-0">
           {rounds.length === 0 ? (
-            <p className="pt-2 text-sm text-white/40">
-              No sparring yet. Pick your reviewers on the left and start the round — the personas
-              will tear into this spec right here.
-            </p>
+            lobby
           ) : (
-            rounds.map((entry) => (
-              <section key={entry.round.id} className="space-y-6">
-                <p className={labelClass}>
-                  Round {entry.index} · {formatDate(entry.round.createdAt)}
-                </p>
-                {entry.groups.map(([key, group]) => (
-                  <PersonaGroup
-                    key={key}
-                    personaKey={key}
-                    personaName={group.name}
-                    personaDescription={group.description}
-                    questions={group.questions}
-                    onChanged={specQuery.reload}
-                    highlightId={highlightId}
-                  />
-                ))}
-              </section>
-            ))
+            <div className="space-y-10">
+              {rounds.map((entry) => (
+                <section key={entry.round.id} className="space-y-6">
+                  <p className={labelClass}>
+                    Round {entry.index} · {formatDate(entry.round.createdAt)}
+                  </p>
+                  {entry.groups.map(([key, group]) => (
+                    <PersonaGroup
+                      key={key}
+                      personaKey={key}
+                      personaName={group.name}
+                      personaDescription={group.description}
+                      questions={group.questions}
+                      onChanged={specQuery.reload}
+                      highlightId={highlightId}
+                    />
+                  ))}
+                </section>
+              ))}
+            </div>
           )}
         </div>
       </div>

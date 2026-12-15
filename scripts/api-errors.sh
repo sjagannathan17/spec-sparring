@@ -87,6 +87,15 @@ VERDICT=$(json_value "['spec']['verdict']")
 check "editing spec resets verdict to PENDING" PENDING "$VERDICT"
 
 CODE=$(req POST "/api/specs/$SPEC_ID/verdict" '{"verdict":"Dont_Build","reason":"Exec sparring killed it: no evidence of willingness to pay."}'); check "dont_build with reason (200)" 200 "$CODE"
+VERDICT=$(json_value "['spec']['verdict']")
+check "spec verdict reads DONT_BUILD" DONT_BUILD "$VERDICT"
+
+echo "== New round on decided spec =="
+CODE=$(req POST "/api/specs/$SPEC_ID/rounds" '{"personaKeys":["exec"]}'); check "start new round on decided spec (201)" 201 "$CODE"
+CODE=$(req GET "/api/specs/$SPEC_ID"); VERDICT=$(json_value "['spec']['verdict']")
+REASON_CLEARED=$(json_value "['spec']['verdictReason'] is None")
+check "new round resets verdict to PENDING" PENDING "$VERDICT"
+check "new round clears verdict reason" True "$REASON_CLEARED"
 
 echo "== Cleanup =="
 CODE=$(req DELETE "/api/specs/$SPEC_ID"); check "delete spec (200, cascades)" 200 "$CODE"
