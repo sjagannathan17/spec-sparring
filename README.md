@@ -16,6 +16,10 @@ the spec, you answer or defer every challenge, and the spec earns a verdict — 
   button jumps between standing blockers; old round URLs redirect into the workspace.
 - **Resolve challenges** — answer inline (threaded), defer with half credit, or reopen a deferred
   question, with toasts for every action. A readiness score updates as you resolve.
+- **Decide with a summary** — the Decide step shows readiness, blockers resolved, and any
+  deferred questions labeled "Known risks you're accepting" before the verdict buttons.
+- **Empty dashboard** — a welcome hero with a one-click "Try a demo spec" seed and a 3-step
+  "How it works" strip. With specs present, they're sorted action-first (open blockers on top).
 - **Earn a verdict** — Build is locked (HTTP 409) while any Blocker is open *or deferred*, across
   all rounds. Don't Build is always allowed but requires a written reason.
 - **Sparring-match styling** — a spec health bar (readiness), a per-persona conviction meter that
@@ -89,6 +93,7 @@ server-side only and is never sent to the browser.
 | PATCH | `/api/questions/:id` | defer or reopen `{ status }` | 200, 400, 404, 409 (deferring answered), 500 |
 | POST | `/api/questions/:id/answers` | add answer `{ text }`, marks Answered | 201, 400 (empty), 404, 500 |
 | POST | `/api/specs/:id/verdict` | decide `{ verdict, reason? }` | 200, 400 (Dont_Build without reason), 404, 409 (Build with unresolved Blockers), 500 |
+| POST | `/api/demo` | idempotent demo-spec seed (also `npm run seed:demo`) | 200, 500 |
 
 Validation errors return a single `{"error": "field: message; ..."}` body from Zod.
 
@@ -108,8 +113,8 @@ Run the curl script with the compose stack up (mock mode) — it creates its own
 - **Credit:** Answered = full weight, Deferred = half weight, Open = 0.
 - **Readiness** = Σcredit ÷ Σweight × 100, spec-wide. No questions yet → no score ("Not reviewed
   yet").
-- **Conviction meter** (per persona) = 100 − that persona's readiness: it drains as its questions
-  are resolved, and drains halfway on defer.
+- **Objections left** (per persona) = 100 − that persona's readiness: the meter drains as its
+  questions are resolved, half on defer, and hits 0 with a KO stamp on the fighter card.
 - **Build verdict:** allowed only when zero Blocker questions are open or deferred —
   *spec-level, across all rounds*. Otherwise the API returns 409.
 - **Don't Build verdict:** allowed anytime; requires a non-empty reason (400 without one).
@@ -200,7 +205,11 @@ upsert on `key`) and are seed-only for now.
 
 ## Screenshots
 
-Dashboard — every verdict state at a glance:
+Empty dashboard — welcome hero, one-click demo, and how it works:
+
+![Empty dashboard](screenshots/dashboard-hero.png)
+
+Dashboard — sorted action-first, every verdict state at a glance:
 
 ![Dashboard](screenshots/dashboard.png)
 

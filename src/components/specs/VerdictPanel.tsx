@@ -44,11 +44,58 @@ export function VerdictPanel({
     );
   }
 
+  const questions = spec.rounds.flatMap((round) => round.questions);
+  const blockers = questions.filter((question) => question.severity === "BLOCKER");
+  const blockersResolved = blockers.filter((question) => question.status === "ANSWERED").length;
+  const deferred = questions.filter((question) => question.status === "DEFERRED");
+
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
       <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-white/40">
         The verdict
       </h2>
+
+      <div className="mb-5 rounded-xl border border-white/10 bg-black/20 p-4">
+        <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          Decision summary
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <p className="text-[11px] uppercase tracking-wide text-white/40">Readiness</p>
+            <p className="text-xl font-black">
+              {readiness === null ? "—" : `${readiness}%`}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] uppercase tracking-wide text-white/40">Blockers resolved</p>
+            <p className="text-xl font-black">
+              {blockersResolved}/{blockers.length}
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 border-t border-white/10 pt-3">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-amber-300/80">
+            Known risks you&apos;re accepting
+          </p>
+          {deferred.length === 0 ? (
+            <p className="mt-1 text-xs text-white/40">
+              None — nothing was deferred. Nothing swept under the rug.
+            </p>
+          ) : (
+            <ul className="mt-1.5 space-y-1.5">
+              {deferred.map((question) => (
+                <li key={question.id} className="text-xs leading-relaxed text-amber-100/75">
+                  <span className="mr-1.5 rounded border border-amber-400/40 px-1 py-px text-[9px] font-bold uppercase text-amber-300">
+                    Deferred
+                  </span>
+                  {question.text}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
       {mode === "idle" ? (
         <div className="space-y-3">
           <button

@@ -36,13 +36,11 @@ export function PersonaGroup({
       className={`rise-in relative rounded-2xl border bg-white/[0.04] p-6 ${fighter.cardBorder} ${fighter.cardGlow}`}
     >
       {knockedOut ? (
-        <div
-          className={`ko-stamp pointer-events-none absolute -top-3 right-6 rounded-md border-4 px-4 py-1 text-3xl font-black uppercase tracking-widest ${fighter.iconBadge} border-current`}
-        >
+        <div className="ko-stamp pointer-events-none absolute right-6 -top-3 rounded-lg border-4 border-red-300 bg-red-500 px-4 py-1 text-3xl font-black uppercase tracking-widest text-white shadow-[0_4px_24px_rgba(239,68,68,0.45)]">
           KO
         </div>
       ) : null}
-      <div className="mb-6 flex flex-wrap items-center gap-5">
+      <div className={`mb-6 flex flex-wrap items-center gap-5 ${knockedOut ? "pr-24" : ""}`}>
         <div
           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${fighter.iconBadge}`}
         >
@@ -62,9 +60,11 @@ export function PersonaGroup({
               fillClass={fighter.meterFill}
               label={
                 <>
-                  <span>Conviction</span>
+                  <span>Objections left</span>
                   <span>
-                    {conviction}% · {resolved}/{questions.length} answered
+                    {knockedOut
+                      ? "Knocked out"
+                      : `${conviction}% · ${questions.length - resolved}/${questions.length} standing`}
                   </span>
                 </>
               }

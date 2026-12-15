@@ -40,12 +40,34 @@ export function SpecForm({ spec }: { spec?: SpecDetail }) {
   const inputClass =
     "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-amber-500/60 focus:bg-white/[0.07]";
   const labelClass = "mb-1 block text-xs font-semibold uppercase tracking-wide text-white/50";
+  const helperClass = "mt-1 text-[11px] text-white/35";
+
+  function fillExample() {
+    setTitle("Cold Email Autopilot");
+    setProblem("Outbound reply rates collapsed after spam filters tightened");
+    setTargetUser("Seed-stage founders doing their own sales");
+    setGoals("Ten qualified conversations a week");
+    setBody(
+      "An agent that researches prospects, drafts personalized cold emails from CRM notes and recent news, sends through rotating inboxes, and books replies straight into the founder's calendar. Weekly analytics digest included.\n\nOut of scope: auto-follow-up sequences in v1, non-English prospects."
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {error ? (
         <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
           {error}
+        </div>
+      ) : null}
+      {!isEdit ? (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={fillExample}
+            className="text-xs font-semibold text-amber-400/90 underline decoration-dotted underline-offset-4 transition hover:text-amber-300"
+          >
+            Fill with example
+          </button>
         </div>
       ) : null}
       <div>
@@ -73,6 +95,9 @@ export function SpecForm({ spec }: { spec?: SpecDetail }) {
           onChange={(e) => setProblem(e.target.value)}
           placeholder="What is broken today, in the user's world?"
         />
+        <p className={helperClass}>
+          A good answer names the moment of pain, who feels it, and how they cope today.
+        </p>
       </div>
       <div>
         <label htmlFor="targetUser" className={labelClass}>
@@ -85,6 +110,9 @@ export function SpecForm({ spec }: { spec?: SpecDetail }) {
           onChange={(e) => setTargetUser(e.target.value)}
           placeholder="Who exactly is this for?"
         />
+        <p className={helperClass}>
+          A good answer describes a specific person in a specific situation — not a demographic.
+        </p>
       </div>
       <div>
         <label htmlFor="goals" className={labelClass}>

@@ -51,7 +51,7 @@ export default function WorkspacePage() {
   const toast = useToast();
   const specQuery = useApi<SpecDetailResponse>(id ? `/api/specs/${id}` : "");
   const personasQuery = useApi<PersonaListResponse>(id ? "/api/personas" : "");
-  const { selected, toggle } = usePersonaPicker();
+  const { selected, toggle } = usePersonaPicker(personasQuery.data?.personas ?? []);
   const [starting, setStarting] = useState(false);
   const [verdictBusy, setVerdictBusy] = useState(false);
   const [flash, setFlash] = useState<"BUILD" | "DONT_BUILD" | null>(null);
@@ -366,8 +366,8 @@ export default function WorkspacePage() {
                   {starting
                     ? "Personas are entering the ring…"
                     : hasRounds
-                      ? `Spar again (${selected.length} selected)`
-                      : `Start sparring (${selected.length} selected)`}
+                      ? `Spar again (${selected.length} of ${personasQuery.data?.personas.length ?? 0} selected)`
+                      : `Start sparring (${selected.length} of ${personasQuery.data?.personas.length ?? 0} selected)`}
                 </button>
               </div>
             )}
