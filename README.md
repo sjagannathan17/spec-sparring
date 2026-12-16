@@ -6,6 +6,18 @@ product spec in the ring before a line of code gets written: five AI reviewer pe
 the spec, you answer or defer every challenge, and the spec earns a verdict — **Build** or
 **Don't Build**. Killing a bad idea early counts as a win.
 
+## Intended users and use cases
+
+Built for people who have to *decide*, not just build: product managers, founders, and students
+who need to know whether a spec is worth engineering time before spending it.
+
+- **Stress-test a PRD before a sprint** — let the personas find the holes in the plan while
+  changing the plan is still cheap.
+- **Prepare for a stakeholder review** — the objections your exec, engineer, or legal
+  counterpart will raise show up here first, with your answers already written.
+- **Build or kill a side project** — get an honest verdict on the idea in an evening instead of
+  a month of half-built regret.
+
 ## Features
 
 - **Write a spec** — title, problem, target user, goals, and a full spec body (min 50 characters).
